@@ -62,7 +62,8 @@ def source_clips(db, video, ancestors=frozenset()):
     if video.video_id in ancestors or len(ancestors) >= 10:
         raise ValueError('Invalid nested playlist')
     if not video.merged_from_ids:
-        return [{'video_id': video.video_id, 'url': video.video_url, 'title': video.title}]
+        return [{'video_id': video.video_id, 'url': video.video_url, 'title': video.title,
+                 'duration_sec': video.duration_sec}]
     sources = db.get_videos_by_ids(video.merged_from_ids)
     if len(sources) != len(video.merged_from_ids):
         raise ValueError('Missing source clips')

@@ -10,20 +10,12 @@ from urllib.parse import urlsplit
 
 from models import MasterPlaylist, Playlist, User, Video
 
-SAMPLE_STREAMS: list[tuple[str, str, int, list[str]]] = [
-    ("Big Buck Bunny", "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", 60, ["animation", "comedy", "nature"]),
-    ("Elephant Dream", "https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", 65, ["scifi", "animation", "art"]),
-    ("For Bigger Blazes", "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", 15, ["action", "fire", "promo"]),
-    ("For Bigger Escape", "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", 15, ["adventure", "travel", "outdoor"]),
-    ("For Bigger Fun", "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", 60, ["comedy", "family", "fun"]),
-    ("For Bigger Joy", "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", 15, ["lifestyle", "joy", "promo"]),
-    ("For Bigger Meltdowns", "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", 15, ["drama", "comedy", "short"]),
-    ("Sintel", "https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4", 88, ["fantasy", "animation", "dragon"]),
-    ("Subaru Outback On Street", "https://storage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4", 30, ["cars", "offroad", "driving"]),
-    ("Tears of Steel", "https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4", 73, ["scifi", "vfx", "film"]),
-    ("Volkswagen GTI Review", "https://storage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4", 45, ["cars", "review", "tech"]),
-    ("We Are Going On Bullrun", "https://storage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4", 45, ["cars", "roadtrip", "adventure"]),
-    ("What Car Can You Get", "https://storage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4", 40, ["cars", "budget", "guide"]),
+SAMPLE_STREAMS: list[tuple[str, str, list[str]]] = [
+    ("Big Buck Bunny", "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4", ["animation", "comedy", "nature"]),
+    ("Sintel", "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_2MB.mp4", ["fantasy", "animation", "film"]),
+    ("Flower", "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", ["nature", "flowers", "calm"]),
+    ("Big Buck Bunny", "https://www.w3schools.com/html/mov_bbb.mp4", ["animation", "comedy", "short"]),
+    ("Sintel Trailer", "https://media.w3.org/2010/05/sintel/trailer.mp4", ["fantasy", "animation", "dragon"]),
 ]
 
 SCHEMA = '''
@@ -157,13 +149,10 @@ class FeedDatabase:
         with self._transaction(write=True) as cur:
             self._lock_seed(cur)
             for i, vid in enumerate(ids):
-                title, source_url, source_duration, tags = SAMPLE_STREAMS[i % len(SAMPLE_STREAMS)]
+                title, source_url, tags = SAMPLE_STREAMS[i % len(SAMPLE_STREAMS)]
                 resolution, bitrate = resolutions[i % len(resolutions)]
                 duration = 5 + (i % 6)
-                segment_index = i // len(SAMPLE_STREAMS)
-                latest_start = max(0, source_duration - duration)
-                start_sec = min(segment_index * 8, latest_start)
-                url = f'{source_url}#t={start_sec},{start_sec + duration}'
+                url = source_url
                 v = Video(video_id=vid, creator_id=creators[i % len(creators)],
                     title=f'{title} · clip {i+1}', tags=tags if i < len(SAMPLE_STREAMS) else [*tags, f'remix_{i}'],
                     duration_sec=duration, resolution=resolution, bitrate_kbps=bitrate,
