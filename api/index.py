@@ -31,7 +31,7 @@ def get_service():
             try:
                 default_sqlite_path = '/tmp/tiktok-feed.db' if os.getenv('VERCEL') else 'feed_service.db'
                 db = FeedDatabase(os.getenv('SQLITE_PATH', default_sqlite_path))
-                db.seed_if_empty(25)
+                db.seed_if_empty(50)
                 _service = ShortVideoFeedService(db)
             except Exception:
                 logger.exception('Database initialization failed')

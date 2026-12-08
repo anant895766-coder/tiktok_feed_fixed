@@ -26,7 +26,7 @@ def main():
                 cursor = data['next_cursor']
                 if not cursor:
                     break
-            assert len(ids) == len(set(ids)) == 25
+            assert len(ids) == len(set(ids)) == 50
             response = client.post('/feed/merge', json={'video_ids':['vid_001','vid_002']})
             assert response.status_code == 200, response.text
             data = response.json()
@@ -35,13 +35,13 @@ def main():
             assert db.get_video(data['merged_video']['video_id'])
             assert db.get_playlist(data['playlist']['playlist_id'])
             assert data['playlist']['playlist_id'] in db.get_master_playlist_for_user('user_001').playlist_ids
-            db.seed_if_empty(25)
-            assert len(db.list_all_videos()) == 26
+            db.seed_if_empty(50)
+            assert len(db.list_all_videos()) == 51
             assert client.post('/feed/merge',json={'video_ids':['vid_001','vid_001']}).status_code == 400
             assert client.get('/feed?cursor=bad').status_code == 400
             assert client.get('/feed?user_id=unknown').status_code == 404
             assert client.get('/feed?limit=0').status_code == 422
-            print('PASS: HTML, health, 25 unique feed items, merge sequence, persisted video/playlist/master, reseeding, invalid requests')
+            print('PASS: HTML, health, 50 unique feed items, merge sequence, persisted video/playlist/master, reseeding, invalid requests')
 
 if __name__ == '__main__':
     main()
