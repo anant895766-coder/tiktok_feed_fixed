@@ -59,10 +59,11 @@ def database_url():
         value = os.getenv(name, '').strip()
         if value and urlsplit(value).scheme in ('postgres', 'postgresql'):
             return value
-    if os.getenv('VERCEL'):
-        raise RuntimeError('Configure a direct postgresql:// or postgres:// database URL in Vercel.')
     if any(os.getenv(n) for n in ('DATABASE_URL', 'POSTGRES_URL', 'PRISMA_DATABASE_URL', 'DATABASE_URL_POOLED', 'POSTGRES_PRISMA_URL', 'POSTGRES_URL_NON_POOLING')):
         raise RuntimeError('Database URL must use postgres:// or postgresql://, not prisma+postgres://.')
+    # Vercel's function filesystem is read-only outside /tmp. When no remote
+    # database is configured, the API can still serve the seeded demo feed
+    # using a temporary SQLite database (writes are not durable across cold starts).
     return None
 
 

@@ -29,7 +29,8 @@ def get_service():
     with _lock:
         if _service is None:
             try:
-                db = FeedDatabase(os.getenv('SQLITE_PATH', 'feed_service.db'))
+                default_sqlite_path = '/tmp/tiktok-feed.db' if os.getenv('VERCEL') else 'feed_service.db'
+                db = FeedDatabase(os.getenv('SQLITE_PATH', default_sqlite_path))
                 db.seed_if_empty(25)
                 _service = ShortVideoFeedService(db)
             except Exception:

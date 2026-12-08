@@ -15,7 +15,7 @@ Use Python 3.12. In the repository root:
 Open http://127.0.0.1:8000. With no database environment variable, SQLite is used locally. Do not commit any database or secrets.
 
 ## Vercel
-Set DATABASE_URL to the actual direct PostgreSQL wire-protocol URL (postgresql:// or postgres://, with SSL settings as provided by the database). A prisma+postgres:// URL is not a libpq connection string. Existing supported alternate variables are tried if valid. No SQLite fallback is allowed on Vercel. Never put your credentials in GitHub. Redeploy after setting environment variables.
+For durable data, set DATABASE_URL to the actual direct PostgreSQL wire-protocol URL (postgresql:// or postgres://, with SSL settings as provided by the database). A prisma+postgres:// URL is not a libpq connection string. Existing supported alternate variables are tried if valid. If no database URL is configured, Vercel serves the seeded demo from SQLite under /tmp; that database is temporary and merge writes may disappear after a cold start. Never put your credentials in GitHub. Redeploy after setting environment variables.
 
 Extract the archive into a temporary directory, copy files to the repository root preserving api/index.py, review, test, and commit. Keep other project-specific configuration if needed. The provided vercel.json uses the existing single-function routing pattern. Test GET /, GET /health (postgresql), GET /feed, and a demo merge on the deployed service.
 
